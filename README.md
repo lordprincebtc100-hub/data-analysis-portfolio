@@ -75,3 +75,7 @@ db.close()
 ```
 
 Expected output is `Completed -10%` and `All orders +15%`. The 25 percentage point gap shows why the dashboard should display the order status filter alongside revenue.
+
+## Reproduce this example
+
+Run `python3 check_sales.py` from the repository root with Python 3.11 or later. The included files use fictional data and the Python standard library. The automated check runs on changes. This repository is a learning resource. It requires no web server or customer accounts. Do not commit personal or operational data.
