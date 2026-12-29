@@ -51,3 +51,9 @@ Run `python3 check_sales.py` with Python 3.11 or later. The script loads [sales.
 | All orders, including one cancellation | $460 | +15% |
 
 The filter changes the reported growth rate by **25 percentage points**. I would show the order status filter beside the revenue figure and reconcile cancellations before circulating the report.
+
+## When do refunds reverse a growth story?
+
+Run `python3 net_sales.py < sample_orders.csv` and `python3 -m unittest`. In this fictional snapshot, Web gross sales rise from 85 to 100 while net sales fall from 85 to 75. A partial refund removes 25. A cancelled 70 stays separate and a fully refunded Store order contributes zero net sales.
+
+Use one row per order and one currency per file. Refunds are cumulative and attributed to the original order month. This measures order cohorts. For cash timing, obtain actual refund dates. Preserve the header, use ISO dates and integer cents, and keep private exports outside Git.

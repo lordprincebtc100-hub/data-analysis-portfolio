@@ -1,0 +1,5 @@
+id,order_date,channel,status,gross_cents,refund_cents
+A1,2026-01-29,Web,completed,8500,0
+A2,2026-02-01,Web,completed,10000,2500
+A3,2026-02-02,Web,cancelled,7000,0
+A4,2026-02-02,Store,completed,1500,1500
