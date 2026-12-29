@@ -57,3 +57,45 @@ The filter changes the reported growth rate by **25 percentage points**. I would
 Run `python3 net_sales.py < sample_orders.csv` and `python3 -m unittest`. In this fictional snapshot, Web gross sales rise from 85 to 100 while net sales fall from 85 to 75. A partial refund removes 25. A cancelled 70 stays separate and a fully refunded Store order contributes zero net sales.
 
 Use one row per order and one currency per file. Refunds are cumulative and attributed to the original order month. This measures order cohorts. For cash timing, obtain actual refund dates. Preserve the header, use ISO dates and integer cents, and keep private exports outside Git.
+
+## Merchant controls reconciliation · Detect mismatches before sharing a sales dashboard
+
+A merchant's exported order snapshot and independent monthly control report can disagree because of cancellations, refunds, reporting periods or missing groups. This offline prototype compares the two on the same explicit order-month basis before the analyst circulates the dashboard. It does not connect to a merchant account, move money, certify financial records or claim a real customer result.
+
+### Try the fictional example
+
+```sh
+python3 merchant_reconcile.py > reconciliation.json
+```
+
+The default files [merchant_orders_demo.csv](merchant_orders_demo.csv) and [merchant_controls_demo.csv](merchant_controls_demo.csv) are fictional. The demo deliberately reports two matched groups and three exceptions:
+
+- February Web: independently supplied refund total differs by 500 minor units; derived net sales differ by -500 computed minus control. Cancelled order value remains separate.
+- March Web: order group has no control row.
+- April Store: control group has no computed order row.
+
+A missing group is *not* assumed to equal zero. The JSON includes matched groups, both sides' comparable aggregates, and differences by field. A nonzero result is a reconciliation finding, not failure to run. Exit codes: **0** all matched; **1** valid input with exceptions requiring review; **2** invalid or unavailable input (no report). No order reference appears in the report.
+
+### Prepare a normalized export and an independent control file
+
+Run only on fictional data or a locally authorized, redacted export. Do not put live customer records, names, emails, addresses, transaction identifiers or other personal data into Git. Create a nonidentifying order token and use nonpersonal channel labels. Store both input files and the report outside this repository. Unexpected headers are rejected, rather than silently ingesting extra columns.
+
+| File | Exact columns |
+| --- | --- |
+| Orders | `order_ref,order_date,channel,currency,status,gross_cents,refund_cents` |
+| Controls | `month,channel,currency,completed,gross_cents,refund_cents,net_cents,cancelled_cents` |
+
+The schema is a documented normalization target, **not** a claim of compatibility with a specific merchant platform's native export. Prepare the order rows and independent controls under the same definitions:
+
+- Use one row per order, a unique redacted order token, ISO dates, and one uppercase three-letter currency code across both files. This is a consistency check, not a currency conversion or registry lookup.
+- Integer `*_cents` fields denote the selected currency's minor units (for GBP, pence); no conversion or rounding is performed. Do not mix currency or amount units.
+- Orders are `completed` or `cancelled`. Refunds are cumulative on the completed order and cannot exceed gross. Cancelled gross is excluded from completed gross and net; cancelled orders cannot carry refunds in this schema.
+- Controls have precisely one row per `YYYY-MM` and channel with completed-order count, gross, cumulative refund, net (gross minus refund), and separately cancelled value.
+- This is an **order-cohort** measure; do not compare to cash settlement or refund-date financial reports unless those are independently reconciled to the same definitions. Limit each file to 100,000 rows. Missing groups need a reviewer to resolve; the control file is an independent claim, not authoritative truth.
+
+```sh
+python3 merchant_reconcile.py --orders /local/redacted-orders.csv --controls /local/monthly-control.csv > /local/reconciliation.json
+python3 -m unittest -v
+```
+
+Proposed pilot: ask an opt-in merchant analyst to reconcile a controlled sample against their independent spreadsheet, locate seeded discrepancies, record completion time, and repeat in the next reporting period. No participants or adoption are claimed yet. Compare the expected figures with the report before considering production integration.
