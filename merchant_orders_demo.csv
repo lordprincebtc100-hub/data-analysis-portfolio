@@ -1,0 +1,6 @@
+order_ref,order_date,channel,currency,status,gross_cents,refund_cents
+Demo-1,2026-01-29,Web,GBP,completed,8500,0
+Demo-2,2026-02-01,Web,GBP,completed,10000,2500
+Demo-3,2026-02-02,Web,GBP,cancelled,7000,0
+Demo-4,2026-02-02,Store,GBP,completed,1500,1500
+Demo-5,2026-03-02,Web,GBP,completed,1300,0
